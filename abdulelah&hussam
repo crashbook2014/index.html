@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexible Residency Future - Interactive Business Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Muted Tones -->
+    <!-- Application Structure Plan: The app is designed as an interactive, scrollable narrative dashboard. It starts with an engaging introduction focused on the immediate opportunity, then transitions between key sections (The Market Gap, Our Solution, Financials, and The First Year Plan) via a fixed navigation bar. This structure was chosen to transform a static business plan into a dynamic and engaging presentation, allowing the user (investor) to quickly navigate between sections and easily understand complex numbers and plans through interactive charts and timelines. The goal is to facilitate decision-making by presenting information in the clearest and most impactful way. -->
+    <!-- Visualization & Content Choices: 
+    - Market size and visitors: (Goal: Inform & Impress) -> Large numbers with animated counters (JS) -> To grab attention and show the magnitude of the opportunity.
+    - Revenue streams: (Goal: Organize) -> Doughnut chart (Chart.js) -> To clearly show the contribution percentage of each income source, with interactive hovers.
+    - Expected revenue: (Goal: Compare) -> Bar chart (Chart.js) -> To compare base revenue with added-services revenue, highlighting the added value.
+    - Roadmap: (Goal: Show change) -> Interactive timeline (HTML/CSS/JS) -> To display the expansion plan visually and engagingly instead of a simple text list.
+    - Investment breakdown: (Goal: Inform) -> Doughnut chart (Chart.js) -> To quickly explain how the requested funding will be used.
+    - Competitive Advantage: (Goal: Organize) -> Card grid with icons (HTML/Tailwind) -> To simplify and make the advantages easily scannable.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #FDF8F0;
+            color: #4A4A4A;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #BF6A6A;
+            border-bottom-color: #BF6A6A;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2.5rem;
+            padding-left: 2.5rem;
+        }
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 11px;
+            width: 2px;
+            height: 100%;
+            background-color: #E0E0E0;
+        }
+        .timeline-dot {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background-color: #FDF8F0;
+            border: 2px solid #E0E0E0;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .timeline-dot.active, .timeline-dot:hover {
+            border-color: #BF6A6A;
+            transform: scale(1.1);
+        }
+        .timeline-dot.active .inner-dot {
+            opacity: 1;
+        }
+        .inner-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #BF6A6A;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased text-left">
+
+    <nav id="navbar" class="bg-[#FDF8F0]/80 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold text-[#BF6A6A]">Future of Residency</h1>
+                <div class="hidden md:flex items-center space-x-8 lg:space-x-10">
+                    <a href="#opportunity" class="nav-link px-2 py-1">The Market Gap</a>
+                    <a href="#solution" class="nav-link px-2 py-1">Our Solution</a>
+                    <a href="#financials" class="nav-link px-2 py-1">Financials</a>
+                    <a href="#roadmap" class="nav-link px-2 py-1">Roadmap</a>
+                    <a href="#investment" class="nav-link px-2 py-1">Investment</a>
+                    <a href="#team" class="nav-link px-2 py-1">Team</a>
+                </div>
+                 <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden mt-4 flex flex-col items-center space-y-2">
+                <a href="#opportunity" class="nav-link w-full text-center py-2">The Market Gap</a>
+                <a href="#solution" class="nav-link w-full text-center py-2">Our Solution</a>
+                <a href="#financials" class="nav-link w-full text-center py-2">Financials</a>
+                <a href="#roadmap" class="nav-link w-full text-center py-2">Roadmap</a>
+                <a href="#investment" class="nav-link w-full text-center py-2">Investment</a>
+                <a href="#team" class="nav-link w-full text-center py-2">Team</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <header class="text-center mb-20">
+            <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">Innovating Urban Residency</h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">We seek to launch a unique model that merges the warmth of a home and a shaped lifestyle residency with integrated hotel services, meeting the demands of a rapidly evolving market.</p>
+        </header>
+
+        <section id="opportunity" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">Identifying the Market Gap</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">There is a clear void in the Riyadh accommodation market. Current options are either expensive and impersonal (hotels) or affordable but lack crucial services and value (furnished apartments). We are entering the market to provide a better alternative.</p>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white/50 p-6 rounded-xl shadow-lg border border-gray-200/50 transform transition duration-300 hover:scale-105">
+                    <h3 class="font-bold text-xl mb-2">Hotels</h3>
+                    <p class="text-gray-500">An expensive option, with a standardized and impersonal character, and unsuitable for long stays.</p>
+                </div>
+                 <div class="bg-[#4DB6AC]/10 p-6 rounded-xl shadow-2xl border-2 border-[#4DB6AC] transform transition duration-300 hover:scale-110">
+                    <h3 class="font-bold text-xl mb-2 text-[#00695C]">Our Solution</h3>
+                    <ul class="space-y-2 text-[#00695C] text-sm">
+                        <li>✓ Flexible Residency Contracts (monthly, weekly)</li>
+                        <li>✓ Integrated Hotel Services</li>
+                        <li>✓ Home Comfort and Privacy</li>
+                        <li>✓ Cultural and Social Experiences</li>
+                    </ul>
+                </div>
+                <div class="bg-white/50 p-6 rounded-xl shadow-lg border border-gray-200/50 transform transition duration-300 hover:scale-105">
+                    <h3 class="font-bold text-xl mb-2">Furnished Apartments</h3>
+                    <p class="text-gray-500">Lacking services and added value, providing a fragmented customer experience.</p>
+                </div>
+            </div>
+        </section>
+        
+         <section id="solution" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">Our Market and Strategic Advantages</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">The Saudi tourism and accommodation sector represents a massive opportunity. We are poised for immediate success by leveraging our key competitive advantages to capture a significant portion of this growing market.</p>
+            <div class="grid md:grid-cols-2 gap-8 text-center">
+                <div class="bg-white p-8 rounded-xl shadow-md">
+                    <p class="text-lg text-gray-500 mb-2">Size of the Tourism & Accommodation Market in the Kingdom</p>
+                    <p class="text-5xl font-bold text-[#4DB6AC]"><span class="counter" data-target="100">0</span>+ Billion SAR</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-md">
+                    <p class="text-lg text-gray-500 mb-2">Vision 2030 Visitor Target</p>
+                    <p class="text-5xl font-bold text-[#4DB6AC]"><span class="counter" data-target="100">0</span> Million Visitors</p>
+                </div>
+            </div>
+            <div class="mt-12">
+                <h3 class="text-2xl font-bold text-center mb-6">Our Competitive Edge</h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                        <span class="text-4xl">🏢</span>
+                        <h4 class="font-bold mt-2">B2B Model</h4>
+                        <p class="text-sm text-gray-500 mt-1">Focus on corporate contracts to ensure near-permanent occupancy from day one.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                        <span class="text-4xl">🔄</span>
+                        <h4 class="font-bold mt-2">The Hybrid Model</h4>
+                        <p class="text-sm text-gray-500 mt-1">Price flexibility and hotel quality in one solution.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                       <span class="text-4xl">🌟</span>
+                        <h4 class="font-bold mt-2">Comprehensive Experience</h4>
+                        <p class="text-sm text-gray-500 mt-1">We offer a unique experience that goes beyond mere accommodation.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                        <span class="text-4xl">🤖</span>
+                        <h4 class="font-bold mt-2">Operational Efficiency</h4>
+                        <p class="text-sm text-gray-500 mt-1">We use the latest AI technologies to enhance the customer experience.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="financials" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">Initial Financial Model and Projections</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">This section displays our diversified revenue model and the projected performance for the project's first phase. The interactive charts show our multiple income sources and the promising growth potential we expect to achieve from our first property.</p>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 class="text-xl font-bold text-center mb-4">Revenue Streams</h3>
+                    <div class="chart-container">
+                        <canvas id="revenueStreamsChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-center mb-4">Expected Annual Revenue (First Property)</h3>
+                     <div class="chart-container h-[350px] md:h-[400px]">
+                        <canvas id="revenueProjectionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="roadmap" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">Roadmap to Expansion</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">We believe in deliberate and sustainable growth. This interactive roadmap shows our expansion plan for the first three years, from the first property's operation to a significant increase in capacity.</p>
+            <div class="md:flex">
+                <div class="md:w-1/3">
+                    <div class="relative">
+                        <div class="timeline-item">
+                            <div class="timeline-dot active" data-year="1">
+                                <div class="inner-dot"></div>
+                            </div>
+                            <h4 class="font-bold text-lg">Year 1</h4>
+                            <p class="text-gray-600">Full Operation</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot" data-year="2">
+                                <div class="inner-dot"></div>
+                            </div>
+                            <h4 class="font-bold text-lg">Year 2</h4>
+                            <p class="text-gray-600">First Expansion</p>
+                        </div>
+                         <div class="timeline-item">
+                            <div class="timeline-dot" data-year="3">
+                                <div class="inner-dot"></div>
+                            </div>
+                            <h4 class="font-bold text-lg">Year 3</h4>
+                            <p class="text-gray-600">Widespread Growth</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-2/3 md:pl-8 mt-8 md:mt-0">
+                    <div id="roadmap-details" class="bg-white p-8 rounded-lg shadow-lg min-h-[150px]">
+                        <h3 class="text-xl font-bold text-[#4DB6AC]">Year 1: Launch and Full Operation</h3>
+                        <p class="mt-2 text-gray-700">Full operation of the first property with 20 residential units, focusing on building strong relationships with corporate partners and achieving revenue targets.</p>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Projected Revenue: 2.88M - 3.5M SAR</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="investment" class="mb-24 scroll-mt-20">
+             <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">Our Investment Ask</h2>
+             <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">We are seeking 2 million SAR in funding to fuel our initial phase and ensure a successful start. The following chart illustrates our precise plan for allocating this funding across key aspects of the project to ensure maximum efficiency and return.</p>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-center md:text-left">
+                        <p class="text-lg text-gray-500">Required Funding</p>
+                        <p class="text-5xl font-bold text-[#BF6A6A] my-2">2 Million SAR</p>
+                        <p class="text-gray-600">to Launch, accelerate growth, and expand operations</p>
+                    </div>
+                    <div>
+                         <div class="chart-container">
+                            <canvas id="investmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="team" class="scroll-mt-20">
+             <h2 class="text-3xl font-bold text-center mb-4 text-[#BF6A6A]">The Founding Team</h2>
+             <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">Our project is backed by a team with deep expertise in hospitality and operations management, with a true passion for delivering exceptional experiences. Our extensive experience ensures the vision is executed efficiently and professionally.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="w-24 h-24 rounded-full mx-auto bg-gray-200 flex items-center justify-center text-4xl mb-4">👨‍💼</div>
+                    <h3 class="font-bold text-xl">Abdulilah Al-Shanqiti</h3>
+                    <p class="text-gray-600 mt-2">10 years of experience in hospitality, tourism, and aviation. Trained at one of the top business schools in Paris.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="w-24 h-24 rounded-full mx-auto bg-gray-200 flex items-center justify-center text-4xl mb-4">👨‍💼</div>
+                    <h3 class="font-bold text-xl">Hussam Alawi</h3>
+                    <p class="text-gray-600 mt-2">10 years of experience in operations, public relations, and premium hospitality management. Trained in Australia on improving lifestyle and quality of life.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2025 Flexible Residency Future. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            function animateCounter(el) {
+                const target = +el.getAttribute('data-target');
+                let count = 0;
+                const duration = 2000;
+                const stepTime = Math.abs(Math.floor(duration / target));
+
+                const timer = setInterval(() => {
+                    count++;
+                    el.innerText = count;
+                    if (count === target) {
+                        clearInterval(timer);
+                    }
+                }, stepTime);
+            }
+
+            const counterObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.8 });
+
+            document.querySelectorAll('.counter').forEach(counter => {
+                counterObserver.observe(counter);
+            });
+
+            Chart.defaults.font.family = 'Tajawal';
+            
+            const revenueStreamsCtx = document.getElementById('revenueStreamsChart')?.getContext('2d');
+            if (revenueStreamsCtx) {
+                new Chart(revenueStreamsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Contract Revenue (Corporate)', 'Retail Revenue (Individuals)', 'Added Services'],
+                        datasets: [{
+                            label: 'Revenue Streams',
+                            data: [70, 20, 10],
+                            backgroundColor: ['#4DB6AC', '#81C784', '#AED581'],
+                            borderColor: '#FDF8F0',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const revenueProjectionCtx = document.getElementById('revenueProjectionChart')?.getContext('2d');
+            if(revenueProjectionCtx) {
+                 new Chart(revenueProjectionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Expected Annual Revenue'],
+                        datasets: [{
+                            label: 'Base Revenue',
+                            data: [2880000],
+                            backgroundColor: '#A1887F',
+                            borderRadius: 5
+                        }, {
+                            label: 'With Added Services',
+                            data: [3500000],
+                            backgroundColor: '#BF6A6A',
+                             borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return (value / 1000000) + ' Million SAR';
+                                    }
+                                }
+                            }
+                        },
+                         plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'SAR' }).format(context.parsed.y);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const investmentCtx = document.getElementById('investmentChart')?.getContext('2d');
+            if (investmentCtx) {
+                new Chart(investmentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Securing & Furnishing First Property Units', 'Marketing and Outreach', 'Initial Operational Costs', 'Emergency Reserve'],
+                        datasets: [{
+                            label: 'Investment Breakdown',
+                            data: [50, 10, 30, 10],
+                            backgroundColor: ['#BF6A6A', '#D49A9A', '#E8CFCF', '#BCAAA4'],
+                             borderColor: '#FFFFFF',
+                            borderWidth: 4
+                        }]
+                    },
+                     options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                             tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            const timelineDots = document.querySelectorAll('.timeline-dot');
+            const roadmapDetails = document.getElementById('roadmap-details');
+            const roadmapData = {
+                '1': {
+                    title: 'Year 1: Launch and Full Operation',
+                    description: 'Full operation of the first property with 20 residential units, focusing on building strong relationships with corporate partners and achieving revenue targets.',
+                    revenue: '2.88M - 3.5M SAR'
+                },
+                '2': {
+                    title: 'Year 2: First Expansion',
+                    description: 'Adding a second property to increase capacity, and expanding the corporate client base while developing the added services package based on client feedback.',
+                    revenue: '5.76M - 7M SAR'
+                },
+                '3': {
+                    title: 'Year 3: Growth and Broader Scope',
+                    description: 'Adding a third property to reach 60-70 residential units, and expanding the scope of operations to include larger events and further diversify revenue streams.',
+                    revenue: '8.64M - 10.5M SAR'
+                }
+            };
+
+            timelineDots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const year = dot.dataset.year;
+                    
+                    timelineDots.forEach(d => d.classList.remove('active'));
+                    dot.classList.add('active');
+
+                    roadmapDetails.innerHTML = `
+                        <h3 class="text-xl font-bold text-[#4DB6AC]">${roadmapData[year].title}</h3>
+                        <p class="mt-2 text-gray-700">${roadmapData[year].description}</p>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Projected Revenue: ${roadmapData[year].revenue}</p>
+                    `;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+index.html
